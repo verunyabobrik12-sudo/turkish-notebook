@@ -1,0 +1,8 @@
+_research/
+qa/
+node_modules/
+.sites-runtime/
+.sites-checkout/
+*.tar.gz
+*.log
+

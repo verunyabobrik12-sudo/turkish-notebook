@@ -1,0 +1,20 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const file=path.join(root,'dist/app.js');
+let app=await fs.readFile(file,'utf8');
+const first=app.indexOf('  function start(){');
+const end=app.indexOf('  function dialogues(){',first);
+if(first<0||end<0)throw new Error('Start section not found');
+const start=`  function start(){const d=C.dialogues[0];return \`<article class="course-introduction"><h1>Урок 1. Знакомство</h1><p class="course-byline">По материалам Александры, DeFA. Учебная основа — Hitit.</p><p>В этом уроке — приветствия, знакомство и разговор о том, как дела. Затем разберём турецкие буквы, множественное число, местоимения и личные окончания.</p><h2>Содержание</h2><ol class="lesson-contents"><li><a href="#dialogues/1">Диалоги: слушать и читать</a> — восемь коротких разговоров.</li><li><a href="#sounds">Фонетика</a> — алфавит, непривычные буквы и гармония гласных.</li><li><a href="#grammar">Грамматика</a> — схемы, таблицы и примеры.</li><li><a href="#practice">Упражнения</a> — аудирование, диалог, картинки и формы слов.</li><li><a href="#dictionary">Словарь</a> и <a href="#notes">мои заметки</a>.</li></ol><h2>Приветствия и знакомство</h2><p><span lang="tr">Merhaba!</span> — нейтральное «Здравствуйте!» или «Привет!». Его можно сказать и знакомому, и человеку, которого видишь впервые.</p><h3>Диалог 1. Merhaba!</h3><figure class="intro-illustration">\${illustration('greeting','Murat и Gamze знакомятся')}<figcaption>Murat и Gamze</figcaption></figure><p>Послушай запись. Murat называет своё имя и спрашивает, как зовут собеседницу.</p>\${audio('diyalog1','dialogue-1','Первое знакомство')}<dl class="dialogue-lines" lang="tr">\${d.lines.map(([person,line])=>\`<div><dt>\${person}</dt><dd>\${line}</dd></div>\`).join('')}</dl><p><span lang="tr">Sizin adınız ne?</span> — «Как Вас зовут?». После знакомства: <span lang="tr">Memnun oldum.</span> — «Приятно познакомиться». Ответ: <span lang="tr">Ben de memnun oldum.</span> — «Мне тоже».</p><p class="continue-reading"><a href="#dialogues/2">Дальше: утреннее приветствие Günaydın</a></p><hr><p class="quiet">Исходные картинки доступны внутри диалогов. <a href="#sources">Об источниках и новых материалах</a>.</p></article>\`;}
+`;
+app=app.slice(0,first)+start+app.slice(end);
+app=app.replace('<p lang="tr">${escape(q.explain)}</p>','<p>${escape(q.explain)}</p>');
+await fs.writeFile(file,app);
+const index=path.join(root,'dist/index.html');
+let html=await fs.readFile(index,'utf8');
+html=html.replace('<span class="brand-mark" lang="tr">T</span><span>Моя турецкая<br><strong>тетрадь</strong></span>','<span>Турецкий язык<br><strong>Первый урок</strong></span>');
+html=html.replace('Урок 1 <span>/</span> Знакомство и первые фразы','Турецкий язык. Знакомство и первые фразы');
+await fs.writeFile(index,html);
+console.log('Applied the plain course-page design requested by Veronika.');
