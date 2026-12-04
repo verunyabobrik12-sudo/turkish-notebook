@@ -11,8 +11,9 @@ let core;
 for(const name of await fs.readdir(links)){const candidate=(await fs.readFile(path.join(links,name),'utf8')).trim();try{await fs.access(path.join(candidate,'index.mjs'));core=candidate;break;}catch{}}
 if(!core)throw new Error('Installed playwright-core not found; no packages were installed.');
 const {chromium}=await import(pathToFileURL(path.join(core,'index.mjs')).href);
-const server=createPreviewServer();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const origin=`http://127.0.0.1:${server.address().port}`;
+const remote=process.env.TURKISH_VERIFY_URL?.replace(/\/$/,'');
+const server=remote?null:createPreviewServer();if(server)await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const origin=remote||`http://127.0.0.1:${server.address().port}`;
 let browser;
 const errors=[],checks=[];
 function checked(name){checks.push(name);console.log('OK '+name);}
@@ -41,6 +42,6 @@ try{
  await page.setViewportSize({width:390,height:844});for(const hash of ['#start','#dialogues/6','#sounds','#grammar','#practice','#practice/plural','#dictionary','#notes']){await go(hash);await noOverflow('mobile '+hash);}await go('#start');await page.screenshot({path:path.join(qa,'mobile-start.png'),fullPage:true});await go('#practice/plural');await page.screenshot({path:path.join(qa,'mobile-exercise.png'),fullPage:true});checked('Mobile layout at 390 px across all sections');
  await page.setViewportSize({width:320,height:720});for(const hash of ['#start','#dialogues/1','#grammar','#practice/order','#practice/vowels','#dictionary']){await go(hash);await noOverflow('small mobile '+hash);}checked('Small-screen layout at 320 px');
  assert.deepEqual(errors,[],'Browser errors');checked('No browser JavaScript errors or failed resources');
- const report={checkedAt:new Date().toISOString(),checks,errors,site:'appgprj_6b12ba2c32a481918a6ed6e36d9e95d4'};await fs.writeFile(path.join(qa,'report.json'),JSON.stringify(report,null,2));
+ const report={checkedAt:new Date().toISOString(),origin,checks,errors,site:'appgprj_6b12ba2c32a481918a6ed6e36d9e95d4'};await fs.writeFile(path.join(qa,'report.json'),JSON.stringify(report,null,2));
  console.log(JSON.stringify({passed:checks.length,screenshots:qa}));
-}finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
+}finally{if(browser)await browser.close();if(server)await new Promise(resolve=>server.close(resolve));}
